@@ -1,0 +1,204 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Delivery Locations - Admin</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link th:href="@{/css/page-layout.css}" rel="stylesheet" />
+  </head>
+  <body class="bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-3 app-page-container">
+      <h3 class="mb-3">Delivery Locations</h3>
+
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success"
+        th:text="${successMessage}"
+      ></div>
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-danger"
+        th:text="${errorMessage}"
+      ></div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">Import locations from Excel/CSV</h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small mb-3">
+            Excel/CSV columns: Region, Town / Township, Quarter / Village Tract,
+            PostalCode. Country is optional.<br />
+            The first row must contain column headers.
+          </p>
+          <form
+            th:action="@{/admin/locations/import}"
+            method="post"
+            enctype="multipart/form-data"
+            class="d-flex flex-wrap gap-2"
+          >
+            <input
+              type="file"
+              name="file"
+              accept=".xlsx,.csv"
+              class="form-control"
+              style="max-width: 420px"
+              required
+            />
+            <button type="submit" class="btn btn-primary">
+              Upload Excel/CSV
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <table class="table table-striped mb-0 align-middle">
+            <thead class="table-secondary">
+              <tr>
+                <th>ID</th>
+                <th>Region</th>
+                <th>City</th>
+                <th>Township</th>
+                <th>Postal Code</th>
+                <th>Country</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="location : ${locations}">
+                <td th:text="${location.id}"></td>
+                <td th:text="${location.region}"></td>
+                <td th:text="${location.city}"></td>
+                <td th:text="${location.township}"></td>
+                <td th:text="${location.postalCode}"></td>
+                <td th:text="${location.country}"></td>
+                <td>
+                  <span
+                    class="badge"
+                    th:classappend="${location.active} ? 'bg-success' : 'bg-secondary'"
+                    th:text="${location.active} ? 'Active' : 'Inactive'"
+                  ></span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(locations)}">
+                <td colspan="8" class="text-center text-muted py-4">
+                  No delivery locations.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div
+        class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2"
+      >
+        <form th:action="@{/admin/locations}" method="get" class="d-flex gap-2">
+          <select name="sortBy" class="form-select form-select-sm">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="region" th:selected="${sortBy == 'region'}">
+              Region
+            </option>
+            <option value="city" th:selected="${sortBy == 'city'}">City</option>
+            <option value="postalCode" th:selected="${sortBy == 'postalCode'}">
+              Postal Code
+            </option>
+          </select>
+          <select name="sortDir" class="form-select form-select-sm">
+            <option value="asc" th:selected="${sortDir == 'asc'}">
+              Ascending
+            </option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">
+              Descending
+            </option>
+          </select>
+          <select name="size" class="form-select form-select-sm">
+            <option value="10" th:selected="${size == 10}">10</option>
+            <option value="25" th:selected="${size == 25}">25</option>
+            <option value="50" th:selected="${size == 50}">50</option>
+            <option value="100" th:selected="${size == 100}">100</option>
+          </select>
+          <button type="submit" class="btn btn-sm btn-outline-primary">
+            Apply
+          </button>
+        </form>
+
+        <nav th:if="${locationPage != null and locationPage.totalPages > 1}">
+          <ul class="pagination pagination-sm mb-0">
+            <li
+              class="page-item"
+              th:classappend="${locationPage.first} ? 'disabled'"
+            >
+              <a
+                class="page-link"
+                th:href="@{/admin/locations(page=${locationPage.number - 1},size=${size},sortBy=${sortBy},sortDir=${sortDir})}"
+                >&laquo; Previous</a
+              >
+            </li>
+
+            <li class="page-item" th:if="${startPage > 0}">
+              <a
+                class="page-link"
+                th:href="@{/admin/locations(page=0,size=${size},sortBy=${sortBy},sortDir=${sortDir})}"
+                >1</a
+              >
+            </li>
+            <li class="page-item disabled" th:if="${startPage > 1}">
+              <span class="page-link">&hellip;</span>
+            </li>
+
+            <li
+              class="page-item"
+              th:each="pageNumber : ${#numbers.sequence(startPage, endPage)}"
+              th:classappend="${pageNumber == locationPage.number} ? 'active'"
+            >
+              <a
+                class="page-link"
+                th:text="${pageNumber + 1}"
+                th:href="@{/admin/locations(page=${pageNumber},size=${size},sortBy=${sortBy},sortDir=${sortDir})}"
+                >1</a
+              >
+            </li>
+
+            <li
+              class="page-item disabled"
+              th:if="${endPage < locationPage.totalPages - 2}"
+            >
+              <span class="page-link">&hellip;</span>
+            </li>
+            <li
+              class="page-item"
+              th:if="${endPage < locationPage.totalPages - 1}"
+            >
+              <a
+                class="page-link"
+                th:text="${locationPage.totalPages}"
+                th:href="@{/admin/locations(page=${locationPage.totalPages - 1},size=${size},sortBy=${sortBy},sortDir=${sortDir})}"
+                >Last</a
+              >
+            </li>
+
+            <li
+              class="page-item"
+              th:classappend="${locationPage.last} ? 'disabled'"
+            >
+              <a
+                class="page-link"
+                th:href="@{/admin/locations(page=${locationPage.number + 1},size=${size},sortBy=${sortBy},sortDir=${sortDir})}"
+                >Next &raquo;</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

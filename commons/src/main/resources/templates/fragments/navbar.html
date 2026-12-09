@@ -1,0 +1,116 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <style>
+      :root {
+        --app-page-max-width: 1320px;
+      }
+
+      body {
+        overflow-x: hidden;
+      }
+
+      .app-page-container {
+        max-width: var(--app-page-max-width);
+        margin-inline: auto;
+        padding-inline: 12px;
+      }
+
+      @media (min-width: 768px) {
+        .app-page-container {
+          padding-inline: 24px;
+        }
+      }
+
+      @media (min-width: 1200px) {
+        .app-page-container {
+          padding-inline: 32px;
+        }
+      }
+
+      .table-responsive {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <nav
+      th:fragment="navbar"
+      class="navbar navbar-expand-lg navbar-dark bg-dark mb-4"
+    >
+      <div class="container">
+        <a
+          class="navbar-brand"
+          sec:authorize="isAnonymous()"
+          th:href="@{/books}"
+          >Book Store</a
+        >
+        <a
+          class="navbar-brand"
+          sec:authorize="hasRole('USER')"
+          th:href="@{/books}"
+          >Book Store</a
+        >
+        <a
+          class="navbar-brand"
+          sec:authorize="hasRole('ADMIN')"
+          th:href="@{/admin/books}"
+          >Book Store</a
+        >
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item" sec:authorize="hasRole('USER')">
+              <a class="nav-link" th:href="@{/books}">Books</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+              <a class="nav-link" th:href="@{/admin/books}">Books</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+              <a class="nav-link" th:href="@{/admin/users}"
+                >User Register Data</a
+              >
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+              <a class="nav-link" th:href="@{/admin/orders}">Customer Orders</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('USER')">
+              <a class="nav-link" th:href="@{/addresses}">Addresses</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+              <a class="nav-link" th:href="@{/admin/locations}"
+                >Delivery Locations</a
+              >
+            </li>
+          </ul>
+
+          <div
+            class="d-flex align-items-center gap-3 text-light"
+            sec:authorize="isAuthenticated()"
+          >
+            <span class="small">
+              Signed in as <strong sec:authentication="name">user</strong>
+            </span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+              <button type="submit" class="btn btn-outline-light btn-sm">
+                Logout
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </body>
+</html>

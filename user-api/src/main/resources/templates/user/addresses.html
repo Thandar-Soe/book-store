@@ -1,0 +1,232 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Saved Addresses</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link th:href="@{/css/page-layout.css}" rel="stylesheet" />
+  </head>
+  <body class="bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-3 app-page-container">
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success"
+        th:text="${successMessage}"
+      ></div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Saved Addresses</h3>
+        <a th:href="@{/cart}" class="btn btn-outline-primary">Back to Cart</a>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div th:if="${#lists.isEmpty(addresses)}" class="card shadow-sm">
+            <div class="card-body text-center text-muted">
+              No saved addresses.
+            </div>
+          </div>
+
+          <div th:each="item : ${addresses}" class="card shadow-sm mb-3">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <h5 th:text="${item.label}">Home</h5>
+                <span th:if="${item.defaultAddress}" class="badge bg-success"
+                  >Default</span
+                >
+              </div>
+              <div th:text="${item.recipientName}"></div>
+              <div th:text="${item.phone}"></div>
+              <div th:text="${item.addressLine1}"></div>
+              <div
+                th:if="${item.addressLine2 != null}"
+                th:text="${item.addressLine2}"
+              ></div>
+              <div>
+                <span th:text="${item.city}"></span>,
+                <span th:text="${item.state}"></span>
+                <span th:text="${item.postalCode}"></span>,
+                <span th:text="${item.country}"></span>
+              </div>
+
+              <div class="d-flex gap-2 mt-3">
+                <form
+                  th:action="@{/addresses/{id}/default(id=${item.id})}"
+                  method="post"
+                >
+                  <button
+                    th:if="${!item.defaultAddress}"
+                    type="submit"
+                    class="btn btn-sm btn-outline-primary"
+                  >
+                    Set Default
+                  </button>
+                </form>
+                <form
+                  th:action="@{/addresses/{id}/delete(id=${item.id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this address?');"
+                >
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">Add Address</h5>
+            </div>
+            <div class="card-body">
+              <form
+                th:action="@{/addresses}"
+                th:object="${address}"
+                method="post"
+                class="row g-3"
+              >
+                <div class="col-md-6">
+                  <label class="form-label" for="label">Label</label>
+                  <input
+                    id="label"
+                    th:field="*{label}"
+                    class="form-control"
+                    placeholder="Home / Office"
+                    required
+                  />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                  <div class="form-check mb-2">
+                    <input
+                      id="defaultAddress"
+                      th:field="*{defaultAddress}"
+                      type="checkbox"
+                      class="form-check-input"
+                    />
+                    <label class="form-check-label" for="defaultAddress"
+                      >Make default</label
+                    >
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="recipientName">Recipient</label
+                  ><input
+                    id="recipientName"
+                    th:field="*{recipientName}"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="phone">Phone</label
+                  ><input
+                    id="phone"
+                    th:field="*{phone}"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="addressLine1"
+                    >Address line 1</label
+                  ><input
+                    id="addressLine1"
+                    th:field="*{addressLine1}"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="addressLine2"
+                    >Address line 2</label
+                  ><input
+                    id="addressLine2"
+                    th:field="*{addressLine2}"
+                    class="form-control"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="city">City</label>
+                  <input
+                    id="city"
+                    th:field="*{city}"
+                    class="form-control"
+                    list="delivery-cities"
+                    autocomplete="off"
+                    required
+                  />
+                  <datalist id="delivery-cities">
+                    <option
+                      th:each="location : ${deliveryLocations}"
+                      th:value="${location.city}"
+                      th:text="${location.region + ' - ' + location.city + (location.township != null ? ' - ' + location.township : '')}"
+                      th:attr="data-state=${location.region},data-postal-code=${location.postalCode},data-country=${location.country}"
+                    ></option>
+                  </datalist>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="state">State</label
+                  ><input
+                    id="state"
+                    th:field="*{state}"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="postalCode">Postal code</label
+                  ><input
+                    id="postalCode"
+                    th:field="*{postalCode}"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="country">Country</label
+                  ><input
+                    id="country"
+                    th:field="*{country}"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="col-12 d-grid">
+                  <button type="submit" class="btn btn-success">
+                    Save Address
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const cityInput = document.getElementById("city");
+        const cityOptions = document.querySelectorAll("#delivery-cities option");
+
+        cityInput.addEventListener("input", function () {
+          const selectedCity = Array.from(cityOptions).find(function (option) {
+            return option.value.toLowerCase() === cityInput.value.trim().toLowerCase();
+          });
+          if (selectedCity) {
+            document.getElementById("state").value = selectedCity.dataset.state || "";
+            document.getElementById("postalCode").value = selectedCity.dataset.postalCode || "";
+            document.getElementById("country").value = selectedCity.dataset.country || "";
+          }
+        });
+      })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

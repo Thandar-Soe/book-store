@@ -1,0 +1,152 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>My Orders - Book Portal</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link th:href="@{/css/page-layout.css}" rel="stylesheet" />
+  </head>
+  <body class="bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-3 app-page-container">
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success alert-dismissible fade show"
+        role="alert"
+      >
+        <span th:text="${successMessage}"></span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-danger alert-dismissible fade show"
+        role="alert"
+      >
+        <span th:text="${errorMessage}"></span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div
+        class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"
+      >
+        <h3 class="mb-0">My Orders</h3>
+        <div class="d-flex gap-2">
+          <a th:href="@{/books}" class="btn btn-outline-secondary"
+            >Browse Books</a
+          >
+          <a th:href="@{/cart}" class="btn btn-outline-primary">View Cart</a>
+        </div>
+      </div>
+
+      <div th:if="${#lists.isEmpty(orders)}" class="card shadow-sm">
+        <div class="card-body text-center text-muted py-4">
+          You haven't placed any orders yet.
+        </div>
+      </div>
+
+      <div th:each="order : ${orders}" class="card shadow-sm mb-3">
+        <div
+          class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2"
+        >
+          <div>
+            <strong>Order #<span th:text="${order.id}">1</span></strong>
+            <span
+              class="text-muted ms-2 small"
+              th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"
+              >2026-11-27 15:00</span
+            >
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span
+              class="badge bg-info text-dark"
+              th:text="${order.totalItems} + ' item(s)'"
+              >1 item(s)</span
+            >
+            <span
+              class="badge bg-success"
+              th:text="'$' + ${#numbers.formatDecimal(order.totalPrice, 1, 2)}"
+              >$0.00</span
+            >
+            <span
+              class="badge"
+              th:classappend="${order.status.name() == 'CONFIRMED'} ? 'bg-success' : 'bg-secondary'"
+              th:text="${order.status}"
+              >CONFIRMED</span
+            >
+            <span class="badge bg-dark" th:text="${order.paymentStatus}"
+              >PENDING</span
+            >
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-sm mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-end">Quantity</th>
+                <th class="text-end">Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="line : ${order.items}">
+                <td th:text="${line.bookTitleSnapshot}">Book Title</td>
+                <td th:text="${line.authorSnapshot}">Author Name</td>
+                <td
+                  class="text-end"
+                  th:text="'$' + ${#numbers.formatDecimal(line.unitPriceSnapshot, 1, 2)}"
+                >
+                  $0.00
+                </td>
+                <td class="text-end" th:text="${line.quantity}">1</td>
+                <td
+                  class="text-end"
+                  th:text="'$' + ${#numbers.formatDecimal(line.lineTotal, 1, 2)}"
+                >
+                  $0.00
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          class="card-body border-top"
+          th:if="${not #lists.isEmpty(order.statusHistory)}"
+        >
+          <h6 class="mb-2">Status History</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <span
+              class="badge bg-light text-dark border"
+              th:each="entry : ${order.statusHistory}"
+            >
+              <span th:text="${entry.status}"></span>
+              <span
+                class="text-muted ms-1"
+                th:text="${#temporals.format(entry.changedAt, 'MM-dd HH:mm')}"
+              ></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
