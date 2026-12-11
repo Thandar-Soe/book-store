@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.book.domain.Book;
+import com.example.book.dto.request.BookRequest;
+import com.example.book.dto.response.BookResponse;
 import com.example.book.service.BookService;
 
 import jakarta.validation.Valid;
@@ -32,14 +34,22 @@ public class AdminBookApiController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Book createBook(@Valid @RequestPart("book") Book book,
-                           @RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
-        return bookService.save(book, image);
+    public BookResponse createBook(@Valid @RequestPart("book") BookRequest request,
+                                   @RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
+        Book saved = bookService.save(request.toBook(), image);
+        if (request.categoryIds() != null) {
+            saved = bookService.setCategories(saved.getId(), request.categoryIds());
+        }
+        return BookResponse.from(saved);
     }
 
     @PutMapping("/{id}")
-    public Book updateBook(@PathVariable Long id, @Valid @RequestBody Book book) {
-        return bookService.update(id, book);
+    public BookResponse updateBook(@PathVariable Long id, @Valid @RequestBody BookRequest request) {
+        Book updated = bookService.update(id, request.toBook());
+        if (request.categoryIds() != null) {
+            updated = bookService.setCategories(updated.getId(), request.categoryIds());
+        }
+        return BookResponse.from(updated);
     }
 
     @DeleteMapping("/{id}")

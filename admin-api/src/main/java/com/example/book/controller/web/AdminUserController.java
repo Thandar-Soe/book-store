@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.book.domain.Role;
-import com.example.book.domain.User;
 import com.example.book.repository.UserRepository;
 import com.example.book.service.UserApprovalService;
 
